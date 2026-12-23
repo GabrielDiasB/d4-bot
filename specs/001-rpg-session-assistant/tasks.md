@@ -13,12 +13,12 @@ description: "Tarefas executáveis para o Assistente de Sessões de RPG"
 
 **Purpose**: criar o esqueleto Python e a base de qualidade local.
 
-- [ ] T001 Criar o projeto Python 3.12 e dependências de produção/teste em `pyproject.toml`
-- [ ] T002 Criar os pacotes modulares e os marcadores de testes em `src/d4_bot/{app,domain,ports,adapters,ui}/__init__.py` e `tests/{unit,integration,contract,e2e,fixtures}/__init__.py`
-- [ ] T003 [P] Configurar pytest, pytest-qt, Hypothesis e o marcador `discord_e2e` em `pyproject.toml`
-- [ ] T004 [P] Configurar lint, formatação e verificação de tipos em `pyproject.toml`
-- [ ] T005 [P] Criar fixtures de áudio consentido, diretório temporário e dublês de portas em `tests/conftest.py`
-- [ ] T006 Criar o ponto de entrada e o esqueleto de ciclo de vida do aplicativo, sem compor adaptadores ainda indisponíveis, em `src/d4_bot/bootstrap.py`
+- [X] T001 Criar o projeto Python 3.12 e dependências de produção/teste em `pyproject.toml`
+- [X] T002 Criar os pacotes modulares e os marcadores de testes em `src/d4_bot/{app,domain,ports,adapters,ui}/__init__.py` e `tests/{unit,integration,contract,e2e,fixtures}/__init__.py`
+- [X] T003 [P] Configurar pytest, pytest-qt, Hypothesis e o marcador `discord_e2e` em `pyproject.toml`
+- [X] T004 [P] Configurar lint, formatação e verificação de tipos em `pyproject.toml`
+- [X] T005 [P] Criar fixtures de áudio consentido, diretório temporário e dublês de portas em `tests/conftest.py`
+- [X] T006 Criar o ponto de entrada e o esqueleto de ciclo de vida do aplicativo, sem compor adaptadores ainda indisponíveis, em `src/d4_bot/bootstrap.py`
 
 ---
 
@@ -28,18 +28,18 @@ description: "Tarefas executáveis para o Assistente de Sessões de RPG"
 
 **⚠️ CRITICAL**: concluir esta fase antes de iniciar qualquer história.
 
-- [ ] T007 [P] Definir DTOs imutáveis de eventos, progresso, erros seguros e evidência conforme `contracts/module-ports.md` em `src/d4_bot/app/dtos.py`
-- [ ] T008 [P] Definir estados e transições puras de sessão, artefato e job conforme `data-model.md` em `src/d4_bot/domain/states.py`
-- [ ] T009 [P] Definir as interfaces `RecordingPort`, `ArchivePort`, `TranscriptionPort`, `EmbeddingPort`, `LanguageModelPort` e `SecretStore` conforme `contracts/module-ports.md` em `src/d4_bot/ports/interfaces.py`
-- [ ] T010 [P] Implementar configuração inicial local, `SecretStore` baseado em keyring e instalador de manifesto para binários/modelos aprovados, validando origem, versão, licença e SHA-256 sem persistir segredos, em `src/d4_bot/adapters/security/keyring_store.py` e `src/d4_bot/adapters/ai/model_installer.py`
-- [ ] T011 [P] Implementar logs estruturados sem token, áudio ou transcrição em `src/d4_bot/app/observability.py`
-- [ ] T012 Criar o esquema SQLite/WAL e migrações para `Campaign`, `GuildPolicy`, `TermAcceptance`, `CharacterAssignment`, `Session`, `SessionParticipant`, `AudioArtifact`, `Transcript`, `Segment`, `SessionSummary`, `KnowledgeChunk` e `ProcessingJob`, citando `data-model.md` para cada campo dessas entidades, em `src/d4_bot/adapters/archive/schema.py`
-- [ ] T013 Implementar repositórios transacionais SQLite para campanhas, políticas, termos, sessões e jobs, respeitando os campos de `data-model.md` `Campaign.*`, `GuildPolicy.*`, `TermAcceptance.*`, `Session.*` e `ProcessingJob.*`, em `src/d4_bot/adapters/archive/repositories.py`
-- [ ] T014 Implementar criação/verificação da raiz do acervo, permissões restritas ao usuário local, ausência de exposição por rede e layout canônico em `src/d4_bot/adapters/archive/filesystem.py`
-- [ ] T015 Implementar supervisor para tarefas, conexões, arquivos e subprocessos com encerramento determinístico em `src/d4_bot/app/resource_supervisor.py`
-- [ ] T016 [P] Criar testes unitários para transições válidas/inválidas e não reinício automático em `tests/unit/test_states.py`
-- [ ] T017 [P] Criar testes de contrato para DTOs, portas, instalador de manifesto (origem/SHA-256/licença) e ausência de conteúdo privado em diagnósticos em `tests/contract/test_module_ports.py`
-- [ ] T018 Criar testes de integração para WAL, migração, transação e persistência local segura em `tests/integration/test_archive_schema.py`
+- [X] T007 [P] Definir DTOs imutáveis de eventos, progresso, erros seguros e evidência conforme `contracts/module-ports.md` em `src/d4_bot/app/dtos.py`
+- [X] T008 [P] Definir estados e transições puras de sessão, artefato e job conforme `data-model.md` em `src/d4_bot/domain/states.py`
+- [X] T009 [P] Definir as interfaces `RecordingPort`, `ArchivePort`, `TranscriptionPort`, `EmbeddingPort`, `LanguageModelPort` e `SecretStore` conforme `contracts/module-ports.md` em `src/d4_bot/ports/interfaces.py`
+- [X] T010 [P] Implementar configuração inicial local, `SecretStore` baseado em keyring e instalador de manifesto para binários/modelos aprovados, validando origem, versão, licença e SHA-256 sem persistir segredos, em `src/d4_bot/adapters/security/keyring_store.py` e `src/d4_bot/adapters/ai/model_installer.py`
+- [X] T011 [P] Implementar logs estruturados sem token, áudio ou transcrição em `src/d4_bot/app/observability.py`
+- [X] T012 Criar o esquema SQLite/WAL e migrações para `Campaign`, `GuildPolicy`, `TermAcceptance`, `CharacterAssignment`, `Session`, `SessionParticipant`, `AudioArtifact`, `Transcript`, `Segment`, `SessionSummary`, `KnowledgeChunk` e `ProcessingJob`, citando `data-model.md` para cada campo dessas entidades, em `src/d4_bot/adapters/archive/schema.py`
+- [X] T013 Implementar repositórios transacionais SQLite para campanhas, políticas, termos, sessões e jobs, respeitando os campos de `data-model.md` `Campaign.*`, `GuildPolicy.*`, `TermAcceptance.*`, `Session.*` e `ProcessingJob.*`, em `src/d4_bot/adapters/archive/repositories.py`
+- [X] T014 Implementar criação/verificação da raiz do acervo, permissões restritas ao usuário local, ausência de exposição por rede e layout canônico em `src/d4_bot/adapters/archive/filesystem.py`
+- [X] T015 Implementar supervisor para tarefas, conexões, arquivos e subprocessos com encerramento determinístico em `src/d4_bot/app/resource_supervisor.py`
+- [X] T016 [P] Criar testes unitários para transições válidas/inválidas e não reinício automático em `tests/unit/test_states.py`
+- [X] T017 [P] Criar testes de contrato para DTOs, portas, instalador de manifesto (origem/SHA-256/licença) e ausência de conteúdo privado em diagnósticos em `tests/contract/test_module_ports.py`
+- [X] T018 Criar testes de integração para WAL, migração, transação e persistência local segura em `tests/integration/test_archive_schema.py`
 
 **Checkpoint**: domínio, acervo e contratos estão disponíveis sem integração Discord, voz ou IA.
 

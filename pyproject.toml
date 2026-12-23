@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "d4-bot"
+version = "0.1.0"
+description = "Assistente local de sessões de RPG para Discord"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "keyring>=25.6,<26",
+  "pydantic>=2.10,<3",
+  "PyNaCl>=1.5,<2",
+  "py-cord>=2.6,<3",
+  "PySide6>=6.8,<7",
+]
+
+[project.optional-dependencies]
+dev = [
+  "hypothesis>=6.123,<7",
+  "mypy>=1.14,<2",
+  "pytest>=8.3,<9",
+  "pytest-qt>=4.4,<5",
+  "ruff>=0.9,<1",
+]
+
+[project.scripts]
+d4-bot = "d4_bot.bootstrap:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/d4_bot"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+  "discord_e2e: opt-in tests that need Discord test credentials and infrastructure",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/d4_bot/adapters/archive/schema.py" = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+mypy_path = "src"
+warn_unused_configs = true
+
