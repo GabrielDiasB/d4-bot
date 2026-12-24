@@ -19,7 +19,7 @@
 - Q: Em uma sessão, qual aplicativo local deve ser responsável por gravar todos os participantes do canal de voz? → A: O aplicativo de quem executa o comando de iniciar gravação registra a sessão.
 - Q: Se o aplicativo do usuário que iniciou a gravação fechar, travar ou perder conexão durante a sessão, como a gravação deve terminar? → A: Interromper, preservar o que foi gravado e avisar que a sessão está incompleta.
 - Q: Se a pessoa que gravou a sessão não for o mestre, como o mestre deve acessar o áudio, as transcrições e os resumos dessa sessão? → A: O acervo permanece exclusivamente no computador de quem iniciou a gravação. O produto não fornece acesso remoto, sincronização nem compartilhamento entre computadores; qualquer compartilhamento manual de arquivos é externo ao produto.
-- Q: O aceite do termo também ocorre quando uma pessoa entra no aplicativo com Discord? → A: Não. O administrador aceita o termo exclusivamente ao adicionar o bot ao servidor; cada operador faz login posterior no aplicativo apenas para vincular sua identidade Discord local.
+- Q: O aceite do termo também ocorre quando uma pessoa entra no aplicativo com Discord? → A: Não. Após adicionar o bot, o proprietário ou administrador aceita o termo no Discord para o servidor; cada operador entra no aplicativo apenas para vincular sua identidade Discord local.
 - Q: Qual é o limite de gravações simultâneas no MVP? → A: Há no máximo uma gravação ativa por instalação/aplicativo local, independentemente de servidor, canal ou campanha.
 - Q: Quem pode alterar a política de autorização do servidor? → A: Somente administradores do servidor Discord; o operador local pode consultá-la e só a altera se também for administrador.
 - Q: O que ocorre quando arquivos do acervo são apagados manualmente fora do aplicativo? → A: O aplicativo preserva os demais dados e artefatos, marca o item ausente e bloqueia somente operações que dependam dele; não há funcionalidade de exclusão no aplicativo no MVP.
@@ -32,11 +32,11 @@ Como mestre ou administrador de um servidor, quero iniciar e encerrar pelo Disco
 
 **Why this priority**: Sem uma gravação consentida e organizada, não há material confiável para transcrição, resumo ou consulta.
 
-**Independent Test**: Em um servidor de teste, um administrador aceita o termo ao adicionar o bot; com o aplicativo local conectado à conta Discord de um usuário autorizado, ele inicia uma sessão; participantes falam no canal; ao encerrar, os áudios separados por participante ficam disponíveis na pasta da data da sessão, sem armazenamento ou trânsito de áudio por nuvem.
+**Independent Test**: Em um servidor de teste, o proprietário ou administrador aceita o termo no Discord após adicionar o bot; com o aplicativo local conectado à conta Discord de um usuário autorizado, ele inicia uma sessão; participantes falam no canal; ao encerrar, os áudios separados por participante ficam disponíveis na pasta da data da sessão, sem armazenamento ou trânsito de áudio por nuvem.
 
 **Acceptance Scenarios**:
 
-1. **Given** que um administrador adiciona o bot ao servidor, **When** conclui a autorização do bot, **Then** aceita um termo de responsabilidade que informa que o servidor é responsável por obter as permissões de seus participantes para gravação e processamento da sessão; esse é o único aceite do termo e antecede a confirmação da instalação do bot.
+1. **Given** que o bot foi adicionado ao servidor e há uma instância local conectada, **When** o proprietário ou um administrador usa `/d4 configurar` em um canal acessível e aceita o termo no Discord, **Then** o aceite é registrado no Discord em nome do servidor e a gravação pode ser autorizada; o servidor é responsável por obter as permissões dos participantes. Outros usuários não precisam aceitar individualmente.
 2. **Given** que o termo foi aceito, o solicitante está em um canal de voz e seu aplicativo local está conectado à sua conta Discord, **When** ele inicia uma sessão por comando, **Then** esse aplicativo local torna-se o responsável pela gravação, o bot confirma visualmente que está gravando e identifica a sessão pela data e hora de início.
 3. **Given** que uma sessão está em gravação, **When** dois ou mais participantes falam ao mesmo tempo ou em momentos diferentes, **Then** o aplicativo local captura simultaneamente uma faixa de áudio individual para cada participante, sem misturar falas de participantes diferentes nem enviar ou armazenar o áudio em nuvem.
 4. **Given** que uma sessão está em gravação, **When** um participante entra, sai ou retorna ao canal, **Then** os trechos capturados permanecem associados à identidade exibida daquele participante na sessão.
@@ -126,8 +126,12 @@ Como operador local, quero escolher onde guardar o acervo e encontrá-lo por tip
 
 ### Functional Requirements
 
+- **FR-026 — Distribuição**: A versão para usuário final DEVE ser instalável e executável sem acesso ao repositório ou entrega de arquivos-fonte editáveis do projeto; DEVE respeitar licenças de dependências e NÃO DEVE conter segredos compartilhados.
+- **FR-027 — Evolução de implantação**: As funcionalidades de domínio DEVEM manter fronteiras substituíveis para permitir futura execução parcialmente ou totalmente remota. O MVP mantém os requisitos locais FR-004, FR-015 e FR-022; este requisito não autoriza serviços em nuvem.
+- **FR-028 — Transparência**: A documentação DEVE explicar que um repositório público expõe seus fontes e que compilação, ofuscação ou criptografia de aplicativo instalado não impedem necessariamente engenharia reversa.
+
 - **FR-001**: O sistema DEVE disponibilizar comandos escritos no Discord para usuários autorizados iniciarem e encerrarem sessões e consultarem seu estado; a captura e o processamento são executados pelo aplicativo de PC do usuário autorizado, conectado à sua conta Discord.
-- **FR-002**: Ao adicionar o bot a um servidor, o sistema DEVE apresentar um termo para aceitação por um administrador antes da confirmação da instalação, esclarecendo que o servidor é responsável por obter as permissões de seus participantes para gravação e processamento; a aceitação DEVE ser registrada localmente com servidor, administrador e data/hora. O login posterior de qualquer pessoa no aplicativo NÃO DEVE apresentar nem registrar aceite do termo.
+- **FR-002**: Após adicionar o bot ao servidor e antes de qualquer gravação, o proprietário ou administrador DEVE poder iniciar `/d4 configurar` em um canal Discord existente e aceitar o termo dentro do Discord, esclarecendo a responsabilidade do servidor pelas permissões de gravação e processamento. O registro no Discord DEVE conter servidor, usuário aceitante, data/hora e versão; sua ausência, inacessibilidade ou invalidade DEVE bloquear novas gravações. Usuários comuns não precisam aceitar o termo; o login no aplicativo NÃO DEVE apresentá-lo nem registrá-lo. Uma instância local do bot deve estar conectada para responder.
 - **FR-003**: O sistema DEVE comunicar no Discord, de forma clara, quando a gravação é iniciada, encerrada ou interrompida e quem pode controlar a sessão.
 - **FR-004**: O aplicativo de PC DEVE registrar simultaneamente e localmente uma faixa de áudio separada para cada participante de um canal de voz, associando-a à sessão e à identidade exibida do participante no momento da fala, inclusive quando houver falas sobrepostas; o áudio NÃO DEVE ser transferido nem armazenado em nuvem.
 - **FR-005**: O sistema DEVE impedir que uma nova sessão de um mesmo canal substitua arquivos de uma sessão anterior e permitir no máximo uma gravação ativa por instalação/aplicativo local, independentemente de servidor, canal ou campanha.
@@ -149,13 +153,13 @@ Como operador local, quero escolher onde guardar o acervo e encontrá-lo por tip
 - **FR-020**: O aplicativo local do usuário que inicia uma sessão por comando DEVE ser o único responsável por capturar, guardar e disponibilizar o acervo daquela sessão.
 - **FR-021**: Se o aplicativo responsável pela gravação fechar, falhar ou perder conexão, o sistema DEVE interromper a captura, preservar os arquivos já criados, marcar a sessão como incompleta e informar a interrupção no Discord.
 - **FR-022**: No MVP, o acervo de uma sessão DEVE permanecer exclusivamente no computador que a gravou. O produto NÃO DEVE fornecer rede, exportação, importação, sincronização, compartilhamento automático nem qualquer rota de acesso entre computadores; as permissões do sistema operacional protegem o acervo para o usuário local que o configurou.
-- **FR-023**: O sistema DEVE iniciar uma gravação somente quando existir exatamente um aplicativo local ativo e vinculado à conta Discord do usuário que emite o comando; com nenhum ou mais de um aplicativo elegível, DEVE bloquear o início e informar a ação necessária no Discord.
+- **FR-023**: No MVP, pressupõe-se que o operador mantenha somente um aplicativo local ativo por conta Discord. Não há detecção ou coordenação entre instalações; se essa hipótese não for respeitada, não há garantia de qual instalação receberá o comando. A instalação responsável deve estar conectada à conta do autor, conforme FR-019 e FR-020.
 - **FR-024**: Durante a configuração inicial, o sistema DEVE instalar automaticamente os binários e modelos aprovados no manifesto local: `llama.cpp` de `https://github.com/ggml-org/llama.cpp/releases`, `whisper.cpp` de `https://github.com/ggml-org/whisper.cpp`, `ggml-small.bin`, `Qwen3-4B-GGUF` em `Q4_K_M` e `colibri-embed-ptbr-GGUF` em `Q8_0`. Antes de usar cada artefato, DEVE validar origem, versão, licença e SHA-256 registrados no manifesto. Quando Discord/OAuth, conexão de voz/DAVE, binário ou modelo necessário estiver indisponível, o sistema DEVE bloquear somente a operação dependente, preservar o acervo e informar uma próxima ação, sem recorrer a serviço remoto.
 - **FR-025**: Quando o aplicativo identificar que um artefato foi removido manualmente fora do produto, DEVE marcá-lo como ausente, preservar os demais dados e artefatos e bloquear somente as operações que dependam dele; o MVP NÃO DEVE oferecer exclusão de arquivos pelo aplicativo.
 
 ### Non-Functional Requirements
 
-- **NFR-001 — Privacidade**: Dados de sessão, credenciais e registros do termo de responsabilidade DEVEM permanecer no computador do operador por padrão; o sistema NÃO DEVE expor conteúdo privado em mensagens de erro ou registros operacionais.
+- **NFR-001 — Privacidade**: Dados de sessão e credenciais DEVEM permanecer no computador do operador por padrão; o registro mínimo do termo é armazenado no Discord. O sistema NÃO DEVE expor conteúdo privado em mensagens de erro ou registros operacionais.
 - **NFR-002 — Usabilidade**: Mensagens de comando e do aplicativo DEVEM explicar estados, permissões, falhas e próxima ação em linguagem compreensível por mestres e jogadores não técnicos.
 - **NFR-003 — Confiabilidade**: Uma interrupção não planejada NÃO DEVE corromper artefatos de sessões já concluídos nem iniciar gravação automaticamente após reinício.
 - **NFR-004 — Integridade**: Cada artefato DEVE ser rastreável a uma sessão, data e origem; arquivos de participantes distintos NÃO DEVEM ser misturados silenciosamente.
@@ -171,7 +175,7 @@ Como operador local, quero escolher onde guardar o acervo e encontrá-lo por tip
 - **Sessão**: Ocorrência de jogo registrada, identificada por data/hora, canal de voz, campanha, estado e registro do termo de responsabilidade.
 - **Participante**: Pessoa presente em uma sessão, com sua identidade exibida no Discord e seus arquivos de áudio e transcrição associados.
 - **Personagem**: Personagem de RPG associado pelo mestre a um participante em uma campanha, preservando a identidade original do Discord.
-- **Aceitação do termo**: Evidência local de qual administrador aceitou, para qual servidor e quando, durante a instalação do bot, o termo que atribui ao servidor a responsabilidade pelas permissões de gravação e processamento. Não pertence ao login de operador no aplicativo.
+- **Aceitação do termo**: Evidência registrada no Discord de qual proprietário ou administrador aceitou, para qual servidor, quando e qual versão, após a adição do bot e antes da gravação. Não pertence ao login de operador no aplicativo.
 - **Áudio de participante**: Registro de fala separado, pertencente a um participante e a uma sessão.
 - **Transcrição**: Texto derivado de um áudio de participante, com indicação de trechos incertos.
 - **Resumo de sessão**: Síntese consultável dos fatos da sessão e das respectivas limitações de evidência.
@@ -199,7 +203,7 @@ Ficam fora do MVP: transmissão ao vivo, edição de áudio, publicação ou sin
 
 ## Assumptions
 
-- O bot é adicionado ao servidor Discord por um administrador, que aceita o termo antes de confirmar a instalação; essa aceitação é distinta e anterior ao login no aplicativo.
+- O bot é adicionado ao servidor Discord; posteriormente o proprietário ou um administrador aceita o termo no próprio Discord antes da gravação. O aceite é distinto do login no aplicativo.
 - O usuário que inicia a gravação possui o aplicativo de PC instalado, em execução e conectado à sua conta Discord apenas para vincular sua identidade local; esse login não solicita nem registra aceite do termo. Os modelos, áudios e demais artefatos permanecem no computador desse usuário.
 - O servidor Discord já existe, o bot possui as permissões mínimas necessárias para operar nele e os participantes são avisados pelos mecanismos acordados pelo grupo.
 - Uma sessão é vinculada a um único canal de voz e não há gravações simultâneas no MVP.

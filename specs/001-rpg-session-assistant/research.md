@@ -2,6 +2,13 @@
 
 ## Decisões
 
+### Uma instalação ativa por operador no MVP
+
+**Decisão**: pressupor que cada operador mantenha somente uma instalação ativa vinculada à
+sua conta Discord. Não há detecção nem coordenação entre computadores no MVP; caso duas
+instalações estejam ativas, não há garantia sobre qual receberá o comando. O limite de uma
+gravação ativa por instalação continua válido. Decisão aprovada pelo proprietário em 2026-12-24.
+
 ### Python 3.12 e PySide6
 
 **Decisão**: Python, por direcionamento do produto, e PySide6 para a UI.
