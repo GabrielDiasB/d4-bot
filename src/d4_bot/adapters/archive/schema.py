@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 _DDL = """
 CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS campaigns(id TEXT PRIMARY KEY,name TEXT NOT NULL,archive_root TEXT NOT NULL,created_at TEXT NOT NULL);
@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS segments(id INTEGER PRIMARY KEY,transcript_id INTEGER
 CREATE TABLE IF NOT EXISTS session_summaries(session_id TEXT PRIMARY KEY,path TEXT NOT NULL,model_id TEXT NOT NULL,status TEXT NOT NULL,evidence_hash TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS knowledge_chunks(id INTEGER PRIMARY KEY,campaign_id TEXT NOT NULL,source_type TEXT NOT NULL,source_id TEXT NOT NULL,session_id TEXT NOT NULL,text TEXT NOT NULL,hash TEXT NOT NULL,embedding_model_id TEXT NOT NULL,state TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS processing_jobs(id TEXT PRIMARY KEY,session_id TEXT NOT NULL,kind TEXT NOT NULL,status TEXT NOT NULL,progress REAL NOT NULL,error_code TEXT,checkpoint TEXT);
+CREATE TABLE IF NOT EXISTS operator_links(singleton INTEGER PRIMARY KEY CHECK(singleton=1),discord_user_id TEXT NOT NULL,linked_at TEXT NOT NULL,heartbeat_at TEXT NOT NULL);
 """
 
 

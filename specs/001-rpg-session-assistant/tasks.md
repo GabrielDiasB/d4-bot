@@ -51,7 +51,7 @@ description: "Tarefas executáveis para o Assistente de Sessões de RPG"
 
 **Independent Test**: em servidor de teste, após a aceitação de termo, um operador conectado inicia e encerra sessão; duas falas sobrepostas produzem WAVs separados e a interrupção preserva o recuperável.
 
-- [ ] T019 [US1] Provisionar manualmente a aplicação e o bot no Discord Developer Portal — criar Application/Bot, configurar intents, scopes OAuth2, permissões e redirect URI; guardar o token exclusivamente no cofre do SO conforme `README.md`
+- [X] T019 [US1] Provisionar manualmente a aplicação e o bot no Discord Developer Portal — criar Application/Bot, configurar intents, scopes OAuth2, permissões e redirect URI; guardar o token exclusivamente no cofre do SO conforme `README.md`
 - [ ] T020 [P] [US1] Criar teste de contrato da semântica dos comandos e diagnósticos sem conteúdo privado conforme `contracts/discord-commands.md` em `tests/contract/test_discord_commands.py`
 - [ ] T021 [P] [US1] Criar teste de integração para termo de instalação, política e autorização em `tests/integration/test_guild_authorization.py`
 - [ ] T022 [P] [US1] Criar teste de integração para WAV parcial, fsync/rename idempotente e recuperação após falha em `tests/integration/test_audio_artifacts.py`
