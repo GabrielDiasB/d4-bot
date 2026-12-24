@@ -28,6 +28,13 @@ selecionada; segredos no cofre do SO, jamais em banco ou logs.
 
 **Project Type**: desktop monolítico modular, com subprocessos de IA supervisionados.
 
+**Distribuição e evolução**: entregar instaladores compilados para usuários finais, sem fontes
+editáveis do projeto e sem segredos embutidos, respeitando licenças. Compilação não garante
+sigilo contra engenharia reversa e o repositório público permanece acessível. O MVP continua
+local; portas de gravação, armazenamento e IA delimitam possíveis adaptadores remotos futuros,
+sem implementar rede, sincronização ou implantação em nuvem agora. Uma proposta futura deve
+definir dados transferidos, autenticação, custos, retenção, consentimento e migração.
+
 **Performance Goals**: até 6 participantes/60 min sem perder captura; UI responsiva;
 progresso, conclusão ou falha visível. Não há meta de transcrição em tempo real.
 
@@ -43,7 +50,7 @@ rede somente Discord/OAuth e download automático, durante a configuração inic
 | I. Módulos e interfaces explícitas | PASS | Domínio independente de Qt, Discord, SQLite e IA; portas documentadas. |
 | II. Manutenibilidade | PASS | Monólito modular, DTOs validados e versões/checksums fixos. |
 | III. Local-first | PASS | Nenhum serviço pago/remoto; download só por ação explícita. |
-| IV. Segurança e privacidade | PASS | Admin aceita termo ao instalar bot; login individual no app não aceita termo; keyring e acervo local. |
+| IV. Segurança e privacidade | PASS | Proprietário/admin aceita termo no Discord após adicionar o bot e antes da gravação; login individual não aceita termo; keyring e acervo local. |
 | V. Confiabilidade/recursos | PASS COM RISCO | Escrita atômica, WAL, supervisor e testes; DAVE exige validação real. |
 
 ## Architecture
@@ -59,17 +66,30 @@ PySide6 UI -> application services -> domain -> ports
 O processo Python executa UI e gateway do bot. O acervo não é exposto por rede nem por
 sincronização: permanece no computador que registrou a sessão e depende das permissões do
 sistema operacional para proteção do usuário local. Existem dois fluxos independentes:
-o administrador aceita o termo ao instalar o bot no servidor; posteriormente cada
-operador autentica o app com Discord apenas para vincular sua identidade local. O
+após adicionar o bot, o proprietário ou administrador aceita o termo no Discord; cada
+operador autentica o app com Discord apenas para vincular sua identidade local. O registro
+autoritativo do aceite fica no Discord, não no SQLite local; sua ausência ou inacessibilidade
+bloqueia gravação. O bot precisa estar conectado em uma instalação local para responder. O
 adaptador entra no canal como **bot** — nunca automatiza conta de usuário. Comandos
 são autorizados contra esse vínculo individual e a política do servidor, alterável somente
 por administradores Discord. IA é iniciada
 somente pela UI, em loopback quando houver API, e finalizada deterministicamente.
 
+No MVP pressupõe-se uma única instalação ativa por conta do operador, sem detecção entre
+computadores. Se essa hipótese não for respeitada, não há garantia de qual instalação receberá
+o comando; o operador deve manter ativa somente a instalação desejada.
+
+O administrador escolhe um canal existente ao executar `/d4 configurar`; o bot publica
+e fixa nesse canal uma mensagem de aceite assinada pela identidade do próprio bot, com dados
+mínimos. Verificar autor, servidor, mensagem fixada e versão vigente antes da gravação; se
+faltarem acesso ou permissões para publicar, fixar ou consultar, manter a gravação bloqueada.
+O mecanismo de descoberta dessa mensagem entre instalações deve funcionar sem confiar em
+um cache local como fonte autoritativa. O conteúdo fica visível a quem acessar o canal.
+
 ### Fluxo de dados
 
 ```text
-admin instala bot -> aceita termo -> bot adicionado ao servidor
+admin adiciona bot -> /d4 configurar em canal existente -> aceita termo no Discord
 operador instala app -> login Discord -> vínculo local do operador (sem termo)
 /iniciar -> autorização -> Session(recording) -> bot entra na voz
   -> DAVE/Opus -> PCM por SSRC -> WAV .partial por participante
@@ -116,7 +136,8 @@ nunca acessam SQLite/arquivos diretamente; dependem de serviços e portas.
 
 ## Dependencies and Operations
 
-- PySide6 é empacotado por SO com `pyside6-deploy`; builds nativos Windows e Linux.
+- Builds nativos Windows e Linux: avaliar compilação com Nuitka e integração PySide6, validar
+  dependências/licenças e ausência de fontes editáveis e segredos no instalador final.
 - `whisper.cpp`: binário/modelo GGUF verificados; CPU padrão, CUDA/Vulkan opcional.
 - `llama.cpp`: chat e embeddings locais. Com 16 GB RAM: modelo gerador 3–4B Q4
   (~2,5–3,5 GB) e embedding multilíngue compacto (~0,5–1 GB), carregados um por vez.

@@ -6,6 +6,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol, cast
 
+import discord
+
+from d4_bot.adapters.discord.installation import DiscordReceiptGuild, DiscordTermReceiptStore
 from d4_bot.domain.recording_policy import GuildPolicy, PolicyMode, RecordingPolicy, TermAcceptance
 
 
@@ -39,19 +42,45 @@ class DiscordCommands:
         recording: RecordingController,
         repository: CommandRepository,
         selected_campaign: Callable[[], str | None],
+        validated_server_term: Callable[[str], TermAcceptance | None] | None = None,
+        active_operator: Callable[[], str | None] | None = None,
     ) -> None:
         self._recording = recording
         self._repository = repository
         self._selected_campaign = selected_campaign
+        self._validated_server_term = validated_server_term
+        self._active_operator = active_operator
 
     def start(self, guild_id: str, channel_id: str, user_id: str, in_voice: bool) -> CommandReply:
+        term = (
+            self._validated_server_term(guild_id)
+            if self._validated_server_term is not None
+            else None
+        )
+        return self._start_with_term(guild_id, channel_id, user_id, in_voice, term)
+
+    async def start_with_discord_receipt(
+        self,
+        guild: DiscordReceiptGuild,
+        store: DiscordTermReceiptStore,
+        channel_id: str,
+        user_id: str,
+        in_voice: bool,
+    ) -> CommandReply:
+        """Recheck the authoritative receipt immediately before each capture attempt."""
+        term = await store.discover(guild)
+        return self._start_with_term(str(guild.id), channel_id, user_id, in_voice, term)
+
+    def _start_with_term(
+        self, guild_id: str, channel_id: str, user_id: str, in_voice: bool,
+        term: TermAcceptance | None,
+    ) -> CommandReply:
         campaign_id = self._selected_campaign()
         if campaign_id is None:
             return CommandReply(
                 "CAMPAIGN_NOT_SELECTED", "Selecione uma campanha no aplicativo.", "Select campaign"
             )
         policy_row = self._repository.get_policy(guild_id)
-        term_row = self._repository.get_terms(guild_id)
         policy = (
             None
             if policy_row is None
@@ -61,9 +90,7 @@ class DiscordCommands:
                 frozenset(cast(list[str], policy_row["allowed_user_ids"])),
             )
         )
-        term = None if term_row is None else TermAcceptance(**dict(term_row))
-        linked = self._repository.current_operator_link()
-        linked_user = None if linked is None else str(linked["discord_user_id"])
+        linked_user = self._active_operator() if self._active_operator is not None else None
         error = RecordingPolicy.may_record(
             policy, term, user_id, linked_user, in_voice, self._recording.active
         )
@@ -111,3 +138,33 @@ class DiscordCommands:
         return CommandReply(
             "POLICY_UPDATED", "Política atualizada.", "Review /sessao estado", False
         )
+
+
+def register_guarded_start(
+    group: discord.SlashCommandGroup,
+    store: DiscordTermReceiptStore,
+    commands: DiscordCommands | None,
+) -> None:
+    """Register a capture entry point that always rechecks the Discord receipt."""
+
+    async def start(ctx: discord.ApplicationContext) -> None:
+        guild = ctx.guild
+        if guild is None:
+            await ctx.respond("Use este comando em um servidor Discord.", ephemeral=True)
+            return
+        if commands is None:
+            await ctx.respond(
+                "A gravação ainda não está disponível. Conclua a configuração do aplicativo.",
+                ephemeral=True,
+            )
+            return
+        voice = getattr(ctx.author, "voice", None)
+        channel = getattr(voice, "channel", None)
+        reply = await commands.start_with_discord_receipt(
+            cast(DiscordReceiptGuild, guild), store,
+            str(channel.id) if channel is not None else "", str(ctx.author.id),
+            channel is not None,
+        )
+        await ctx.respond(f"{reply.message} {reply.next_action}", ephemeral=reply.ephemeral)
+
+    group.command(name="iniciar", description="Iniciar uma sessão")(start)

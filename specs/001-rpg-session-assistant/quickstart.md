@@ -8,8 +8,8 @@ locais já baixados/verificados.
 
 ## Captura
 
-1. Como administrador, adicione o bot ao servidor de teste e aceite o termo antes
-   de confirmar a instalação.
+1. Adicione o bot ao servidor de teste. Com uma instância do bot conectada, o proprietário
+   ou administrador executa `/d4 configurar` em um canal existente e aceita o termo no Discord.
 2. Como operador, instale/abra o app, escolha uma raiz vazia e entre com Discord;
    esse login não exibe nem pede aceite de termo.
 3. Configure a política, associe dois personagens e entre no canal de voz.

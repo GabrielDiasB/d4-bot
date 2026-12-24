@@ -11,6 +11,14 @@ description: "Tarefas executáveis para o Assistente de Sessões de RPG"
 
 ## Phase 1: Setup (infraestrutura compartilhada)
 
+**Distribuição e arquitetura futura**: as tarefas abaixo complementam as fases existentes; a
+implantação em nuvem não integra o MVP e exige planejamento e aprovação próprios.
+
+- [ ] T080 Avaliar e documentar compilação e instaladores Windows/Linux, licenças e limites de engenharia reversa em `specs/001-rpg-session-assistant/research.md`
+- [ ] T081 Criar configuração de build compilado e instaladores sem fontes editáveis ou segredos em `pyproject.toml` e `packaging/`
+- [ ] T082 Validar instalação, inicialização e inspeção dos pacotes Windows/Linux sem repositório, fontes editáveis ou credenciais em `tests/packaging/`
+- [ ] T083 Revisar fronteiras de gravação, acervo e IA para adaptadores substituíveis sem infraestrutura remota em `src/d4_bot/ports/interfaces.py` e `specs/001-rpg-session-assistant/contracts/module-ports.md`
+
 **Purpose**: criar o esqueleto Python e a base de qualidade local.
 
 - [X] T001 Criar o projeto Python 3.12 e dependências de produção/teste em `pyproject.toml`
@@ -52,19 +60,25 @@ description: "Tarefas executáveis para o Assistente de Sessões de RPG"
 **Independent Test**: em servidor de teste, após a aceitação de termo, um operador conectado inicia e encerra sessão; duas falas sobrepostas produzem WAVs separados e a interrupção preserva o recuperável.
 
 - [X] T019 [US1] Provisionar manualmente a aplicação e o bot no Discord Developer Portal — criar Application/Bot, configurar intents, scopes OAuth2, permissões e redirect URI; guardar o token exclusivamente no cofre do SO conforme `README.md`
-- [ ] T020 [P] [US1] Criar teste de contrato da semântica dos comandos e diagnósticos sem conteúdo privado conforme `contracts/discord-commands.md` em `tests/contract/test_discord_commands.py`
-- [ ] T021 [P] [US1] Criar teste de integração para termo de instalação, política e autorização em `tests/integration/test_guild_authorization.py`
-- [ ] T022 [P] [US1] Criar teste de integração para WAV parcial, fsync/rename idempotente e recuperação após falha em `tests/integration/test_audio_artifacts.py`
-- [ ] T023 [P] [US1] Executar spike E2E opt-in de viabilidade DAVE/Py-Cord com dois falantes simultâneos; bloquear T028 e a liberação da captura se entrada, saída e áudio não funcionarem, em `tests/e2e/test_discord_recording.py`
-- [ ] T024 [US1] Implementar entidades e políticas de aceite, autorização, vínculo de operador e captura única, citando `data-model.md` `GuildPolicy.guild_id`, `GuildPolicy.mode`, `GuildPolicy.allowed_user_ids`, `TermAcceptance.guild_id`, `TermAcceptance.admin_id`, `TermAcceptance.accepted_at`, `TermAcceptance.term_version`, `Session.recorder_user_id` e `Session.status`, em `src/d4_bot/domain/recording_policy.py`
-- [ ] T025 [US1] Implementar fluxo de instalação que persiste o termo aceito pelo administrador antes da confirmação do bot em `src/d4_bot/adapters/discord/installation.py`
-- [ ] T026 [US1] Implementar login OAuth individual e registro/heartbeat de um único aplicativo local vinculado ao Discord em `src/d4_bot/adapters/discord/operator_link.py`
+- [X] T020 [P] [US1] Criar teste de contrato da semântica dos comandos e diagnósticos sem conteúdo privado conforme `contracts/discord-commands.md` em `tests/contract/test_discord_commands.py`, incluindo `/d4 configurar`
+- [X] T021 [P] [US1] Criar teste de integração para termo no Discord, descoberta entre instalações, política e autorização em `tests/integration/test_guild_authorization.py`
+- [X] T022 [P] [US1] Criar teste de integração para WAV parcial, fsync/rename idempotente e recuperação após falha em `tests/integration/test_audio_artifacts.py`
+- [X] T023 [P] [US1] Executar spike E2E opt-in de viabilidade DAVE/Py-Cord com dois falantes simultâneos; bloquear T028 e a liberação da captura se entrada, saída e áudio não funcionarem, em `tests/e2e/test_discord_recording.py`
+- [X] T024 [US1] Implementar entidades e políticas de aceite, autorização, vínculo de operador e captura única, citando `data-model.md` `GuildPolicy.guild_id`, `GuildPolicy.mode`, `GuildPolicy.allowed_user_ids`, `TermAcceptance.guild_id`, `TermAcceptance.admin_id`, `TermAcceptance.accepted_at`, `TermAcceptance.term_version`, `Session.recorder_user_id` e `Session.status`, em `src/d4_bot/domain/recording_policy.py`
+- [X] T025 [US1] Implementar `/d4 configurar` após adicionar o bot, aceitação explícita pelo proprietário/admin e registro autoritativo no Discord; bloquear captura se ausente, inválido ou inacessível, em `src/d4_bot/adapters/discord/installation.py`
+- [X] T026 [US1] Implementar login OAuth individual e vínculo da instalação local à identidade Discord do operador em `src/d4_bot/adapters/discord/operator_link.py`, sem exigir exclusividade entre instalações
 - [ ] T027 [US1] Implementar adaptador Py-Cord fixado, política por servidor, resolução da campanha selecionada no aplicativo e comandos `/sessao` e `/d4 politica` conforme `contracts/discord-commands.md` em `src/d4_bot/adapters/discord/commands.py`
 - [ ] T028 [US1] Implementar adaptador de voz DAVE/Opus que publica `VoiceEvent` por SSRC em `src/d4_bot/adapters/discord/voice_recording.py`
 - [ ] T029 [US1] Implementar escritor WAV por participante com `.partial`, fsync e rename, citando `data-model.md` `SessionParticipant.session_id`, `SessionParticipant.user_id`, `SessionParticipant.display_name_snapshot`, `SessionParticipant.ssrc`, `SessionParticipant.joined_at`, `SessionParticipant.left_at`, `AudioArtifact.session_id`, `AudioArtifact.participant_id`, `AudioArtifact.path`, `AudioArtifact.checksum`, `AudioArtifact.status` e `AudioArtifact.duration_ms`, em `src/d4_bot/adapters/archive/audio_writer.py`
 - [ ] T030 [US1] Implementar caso de uso de iniciar/parar/interromper sessão e liberação de recursos, citando `data-model.md` `Session.id`, `Session.campaign_id`, `Session.guild_id`, `Session.channel_id`, `Session.started_at`, `Session.ended_at` e `Session.archive_key`, em `src/d4_bot/app/record_session.py`
 - [ ] T031 [US1] Exibir estado de gravação, controladores e próxima ação no aplicativo em `src/d4_bot/ui/session_status_view.py`
 - [ ] T032 [US1] Integrar supervisão de queda do app/voz, preservação e anúncio de sessão interrompida em `src/d4_bot/app/recording_recovery.py`
+
+**Evidência T023**: teste real aprovado em ambiente experimental Linux/Python 3.14 com Py-Cord
+commit `9f7dd1656` e `davey==0.1.5`: entrada e saída do canal, DAVE ativo, áudio por dois
+participantes individualmente e sobreposto, com faixas WAV em memória. O spike não valida
+inteligibilidade, gravação no acervo ou recuperação. A dependência ainda não está fixada no
+projeto; a liberação da captura continua condicionada às demais tarefas e ao checkpoint.
 
 **Checkpoint**: gravação consentida e local está funcional; validar T020–T023, após concluir T019, incluindo DAVE real antes de liberar a captura.
 

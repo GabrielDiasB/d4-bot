@@ -39,12 +39,19 @@ class ParticipantWavWriter:
         self._frames += len(pcm) // 2
 
     def finalize(self) -> AudioArtifact:
+        if self._file is not None:
+            self._file.close()
+            self._file = None
         if self.final_path.exists():
-            return self._metadata(self.final_path)
-        if self._file is None:
+            final = self._metadata(self.final_path)
+            if (
+                self.partial_path.exists()
+                and self._metadata(self.partial_path).checksum != final.checksum
+            ):
+                raise FileExistsError("A different audio artifact already exists")
+            return final
+        if not self.partial_path.exists():
             raise RuntimeError("Writer is not open")
-        self._file.close()
-        self._file = None
         with self.partial_path.open("rb") as stream:
             os.fsync(stream.fileno())
         os.replace(self.partial_path, self.final_path)

@@ -1,13 +1,14 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 -> 2.0.0
-- Modified principles: IV. Security, Privacy, and Recording Consent.
+- Version change: 3.0.0 -> 3.1.0
+- Added distribution without source files and future cloud deployment boundaries.
+- Modified principles: IV. Security, Privacy, and Server Recording Responsibility.
 - Modified sections: Security and Privacy Requirements.
-- Rationale: The server administrator accepts the recording-responsibility term when adding the bot;
-  per-session consent confirmation and revocation records are no longer mandated by governance.
-- Impact: Specifications and plans must require the installation-time term and server-level
-  responsibility, rather than a traceable affirmative consent interaction before every recording.
-- Follow-up TODOs: Update active feature specifications to match this governance change.
+- Rationale: The owner approved one server-wide acceptance by its owner or any administrator,
+  inside Discord after bot addition and before recording, with the record stored in Discord.
+- Impact: Active specifications, plans, tasks, contracts and tests must replace the previous
+  pre-installation, locally stored acceptance flow. User audio and session archives remain local.
+- Follow-up TODOs: Align and approve feature artifacts before implementing the new flow.
 -->
 # D4 bot Constitution
 
@@ -36,13 +37,16 @@ control and prevents premature complexity.
 ### IV. Security, Privacy, and Server Recording Responsibility
 Credentials, tokens, and secrets MUST NOT be committed, logged, or exposed to users. They MUST be
 provided through a secure local configuration mechanism and constrained to the minimum permissions
-needed. User data and recordings MUST remain local and access MUST be limited to authorized local
-operators. When a server administrator adds the bot, the bot MUST present a term stating that the
-server is responsible for obtaining any participant permissions required for recording and
-processing. Acceptance of that term MUST be recorded locally with the server, administrator, and
-date/time. It occurs only in the administrator's bot-installation flow, before the bot is added to
-that server; it MUST NOT be requested again when an operator later signs in to the local
-application. Recordings MAY then be stored locally without automatic deletion; deletion and
+needed. User session data and recordings MUST remain local and access MUST be limited to authorized
+local operators. After the bot is added to a server, it MUST present a term within Discord stating
+that the server is responsible for obtaining any participant permissions required for recording
+and processing. The server owner or any server administrator MAY accept the term on behalf of
+the server; other operators and participants MUST NOT be required to accept it individually.
+The server-wide acceptance MUST be recorded in Discord with the server, accepting user, date/time,
+and term version. Recording MUST remain blocked until a valid acceptance is available. Missing,
+inaccessible, deleted, or invalid acceptance MUST block new recordings until reaccepted. Acceptance
+MUST NOT be requested when an operator signs in to the local application. Recordings MAY then be
+stored locally without automatic deletion; deletion and
 retention changes require an approved plan. This protects credentials, user data, and participant
 expectations while assigning consent management to the server.
 
@@ -56,11 +60,18 @@ the bot to recover cleanly from operational faults.
 
 ## Security and Privacy Requirements
 
+End-user releases MUST be packaged as compiled artifacts without editable project source files
+or embedded secrets, respecting third-party licenses. Compilation, obfuscation and encryption
+cannot guarantee secrecy on a user's machine; public repositories remain publicly readable.
+Module boundaries MUST allow future local or remote adapters without coupling domain logic to
+cloud infrastructure. Remote processing or storage requires a separately approved plan covering
+data flows, costs and privacy; local operation remains the default.
+
 Local storage is the default and no automatic deletion policy is imposed. Storage formats,
 locations, access controls, and backup behavior for user data or recordings MUST be specified in
-the feature plan before they are introduced. Acceptance records for the installation-time term MUST
-identify the server, administrator, and time of acceptance, without storing more personal data than
-necessary. The local application's individual Discord sign-in identifies the operator and is not a
+the feature plan before they are introduced. The server-wide acceptance record in Discord MUST
+identify the server, accepting owner or administrator, acceptance time, and term version without
+storing more personal data than necessary. The local application's individual Discord sign-in identifies the operator and is not a
 term-acceptance flow. Per-session consent and revocation behavior are governed by the server's own policy and
 need not be implemented unless an approved feature explicitly requires them.
 
@@ -85,4 +96,4 @@ non-semantic refinements. The ratification date records first adoption; the last
 change for every approved amendment. Architecture decision records and approved plans are the
 evidence used during compliance reviews.
 
-**Version**: 2.0.1 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-22
+**Version**: 3.1.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23
